@@ -2,6 +2,10 @@
 
 基于 **FastAPI + Vue 3** 的智能客服系统，集成了 RAG（检索增强生成）和 AI Agent 能力。
 
+
+![alt text](./assets/image.png)
+![alt text](./assets/image1.png)
+![alt text](./assets/image2.png)
 ## 项目简介
 
 针对智能家居场景下用户咨询需求多样化、知识库检索精度不足的问题，设计实现的扫地机器人领域智能客服系统。
@@ -221,6 +225,21 @@ Access Token（30分钟） + Refresh Token（7天），核心在 `app/core/secur
 | `RERANKER_API_KEY`     | 重排序 API 密钥       | 可选                                     |
 | `MYSQL_HOST`           | 数据库地址            | `localhost`                            |
 | `MYSQL_PASSWORD`       | 数据库密码            | 必填                                     |
+
+### 阿里云百炼 API Key 规则
+
+在百炼控制台打开 [API Key 页面](https://bailian.console.aliyun.com/cn-beijing?tab=app#/api-key) 创建密钥。当前百炼区分 OpenAI 兼容和 Anthropic 兼容两类接入方式，本项目使用 OpenAI 兼容方式。
+
+`.env` 中按下面方式配置：
+
+```env
+DASHSCOPE_API_KEY=你的百炼 API Key
+CHAT_MODEL_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
+CHAT_MODEL_NAME=qwen3-max
+EMBEDDING_MODEL_NAME=text-embedding-v4
+```
+
+如果百炼控制台为你的业务空间提供了专属 API Host，也可以把 `CHAT_MODEL_BASE_URL` 改成控制台显示的 OpenAI 兼容地址。聊天模型和 Embedding 模型都走同一个 OpenAI 兼容地址，因此通义、DeepSeek 等百炼模型只需要修改 `CHAT_MODEL_NAME`。
 
 ## 常见问题
 
