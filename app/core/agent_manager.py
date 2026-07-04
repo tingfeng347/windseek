@@ -49,7 +49,7 @@ class AgentManager:
             logger.info("[AgentManager] 开始初始化 Agent...")
             
             from agent.react_agent import ReactAgent
-            self._agent = ReactAgent()
+            self._agent = asyncio.run(ReactAgent.create())
             self._initialized = True
             
             logger.info("[AgentManager] Agent 初始化完成")

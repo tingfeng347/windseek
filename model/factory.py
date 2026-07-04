@@ -1,8 +1,8 @@
 from abc import ABC
 from abc import abstractmethod
 import requests
-from langchain_community.chat_models.tongyi import ChatTongyi, BaseChatModel
-from langchain_community.embeddings import DashScopeEmbeddings
+from langchain_core.language_models.chat_models import BaseChatModel
+from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from langchain_core.embeddings import Embeddings
 from typing import Optional, List, Tuple
 
@@ -17,12 +17,22 @@ class BaseModelFactory(ABC):
 
 class ChatModelFactory(BaseModelFactory):
     def generator(self) -> Optional[Embeddings | BaseChatModel]:
-        return ChatTongyi(model=settings.CHAT_MODEL_NAME)
+        return ChatOpenAI(
+            model=settings.CHAT_MODEL_NAME,
+            api_key=settings.DASHSCOPE_API_KEY or "EMPTY",
+            base_url=settings.CHAT_MODEL_BASE_URL,
+        )
 
 
 class EmbeddingsFactory(BaseModelFactory):
     def generator(self) -> Optional[Embeddings | BaseChatModel]:
-        return DashScopeEmbeddings(model=settings.EMBEDDING_MODEL_NAME)
+        return OpenAIEmbeddings(
+            model=settings.EMBEDDING_MODEL_NAME,
+            api_key=settings.DASHSCOPE_API_KEY or "EMPTY",
+            base_url=settings.CHAT_MODEL_BASE_URL,
+            check_embedding_ctx_length=False,
+            chunk_size=10,
+        )
 
 
 class RerankerService:

@@ -213,8 +213,9 @@ Access Token（30分钟） + Refresh Token（7天），核心在 `app/core/secur
 | 变量                     | 说明                  | 默认值                                   |
 | ------------------------ | --------------------- | ---------------------------------------- |
 | `CHAT_MODEL_NAME`      | 聊天模型              | `qwen3-max`                            |
+| `CHAT_MODEL_BASE_URL`  | 聊天模型 OpenAI 兼容地址 | `https://dashscope.aliyuncs.com/compatible-mode/v1` |
 | `EMBEDDING_MODEL_NAME` | Embedding 模型        | `text-embedding-v4`                    |
-| `DASHSCOPE_API_KEY`    | 阿里云 DashScope 密钥 | 必填                                     |
+| `DASHSCOPE_API_KEY`    | 阿里云百炼 API Key    | 必填                                     |
 | `RERANKER_API_URL`     | 重排序 API 地址       | `https://api.siliconflow.cn/v1/rerank` |
 | `RERANKER_MODEL`       | 重排序模型            | `BAAI/bge-reranker-v2-m3`              |
 | `RERANKER_API_KEY`     | 重排序 API 密钥       | 可选                                     |
@@ -225,7 +226,7 @@ Access Token（30分钟） + Refresh Token（7天），核心在 `app/core/secur
 
 ### 如何更换大模型？
 
-修改 `.env` 中的 `CHAT_MODEL_NAME`，或修改 `model/factory.py` 中的模型工厂类。
+修改 `.env` 中的 `CHAT_MODEL_NAME`。百炼 OpenAI 兼容接口可直接使用通义或 DeepSeek 等模型。
 
 ### 如何添加新的知识文档？
 

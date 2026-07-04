@@ -8,7 +8,7 @@ from utils.logger_handler import logger
 
 
 class ReactAgent(object):
-    def __init__(self):
+    def __init__(self, mcp_tools=None):
         # 获取自定义工具
         custom_tools = [
             rag_summarize,
@@ -16,8 +16,7 @@ class ReactAgent(object):
             chat_prompt_switch
         ]
         
-        # 获取 MCP 工具
-        mcp_tools = get_mcp_tools()
+        mcp_tools = mcp_tools or []
         
         # 记录加载的工具数量
         logger.info(f"[ReactAgent]加载了 {len(custom_tools)} 个自定义工具")
@@ -31,6 +30,10 @@ class ReactAgent(object):
             tools=all_tools,
             middleware=[monitor_tool, log_before_model, prompt_switch],
         )
+
+    @classmethod
+    async def create(cls):
+        return cls(await get_mcp_tools())
 
     async def execute_stream(self, query):
         input_dict = {

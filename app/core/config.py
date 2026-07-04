@@ -46,6 +46,7 @@ class Settings(BaseSettings):
     
     # 模型配置
     CHAT_MODEL_NAME: str = "qwen3-max"
+    CHAT_MODEL_BASE_URL: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
     EMBEDDING_MODEL_NAME: str = "text-embedding-v4"
     
     # DashScope API

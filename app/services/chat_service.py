@@ -18,7 +18,7 @@ class ChatService:
         self._rag_service = None
         self._use_rag_fallback = False
     
-    def _get_agent(self):
+    async def _get_agent(self):
         """获取 Agent 实例（优先使用全局单例）"""
         # 优先使用全局 Agent 管理器中的实例
         from app.core.agent_manager import agent_manager
@@ -47,7 +47,7 @@ class ChatService:
         # 如果全局 Agent 初始化失败，尝试本地初始化（降级方案）
         try:
             from agent.react_agent import ReactAgent
-            self._agent = ReactAgent()
+            self._agent = await ReactAgent.create()
             return self._agent
         except Exception as e:
             print(f"⚠️ 加载 Agent 失败: {e}")
@@ -151,7 +151,7 @@ class ChatService:
         final_answer = ""
         
         try:
-            agent = self._get_agent()
+            agent = await self._get_agent()
             
             # 获取历史消息作为上下文
             history = await self.get_history(session.session_id)
