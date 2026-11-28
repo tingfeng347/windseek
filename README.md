@@ -6,7 +6,7 @@ windseek 是基于 **FastAPI + Vue 3** 的知识与问答平台，集成多知�
 
 [功能](#功能一览) · [界面](#界面预览) · [启动](#本地启动) · [使用](#使用指南) · [目录](#项目结构) · [开发检查](#开发检查)
 
-![windseek 流式问答与本地工具调用](docs/images/chat.png)
+![windseek 工作台](docs/images/dashboard.png)
 
 ## 功能一览
 
@@ -29,7 +29,23 @@ windseek 是基于 **FastAPI + Vue 3** 的知识与问答平台，集成多知�
 
 ## 界面预览
 
-以下为 **2026-11-28 当前代码与本地真实服务**截图，桌面视口为 1440 × 960。聊天图展示 DeepSeek 实际回答和本地知识库工具调用；MCP 图展示添加服务的两种配置表单，未保存演示配置。
+### 登录与注册
+
+![windseek 登录页](docs/images/login.png)
+
+![windseek 注册页](docs/images/register.png)
+
+### 个人中心
+
+维护个人资料、修改密码和查看登录记录。
+
+![个人中心与账号设置](docs/images/profile.png)
+
+### 用户管理
+
+搜索和维护用户，管理账号角色、启用状态与密码。
+
+![管理员用户管理](docs/images/users.png)
 
 ### 知识库管理
 
@@ -37,40 +53,31 @@ windseek 是基于 **FastAPI + Vue 3** 的知识与问答平台，集成多知�
 
 ![多知识库与文件管理](docs/images/knowledge.png)
 
+### 问答助手
+
+![windseek 流式问答与本地工具调用](docs/images/chat.png)
+
 ### 聊天工具面板
 
 在对话中选择知识库、MCP 服务或上传附件。
 
 ![聊天工具与知识库选择入口](docs/images/chat-tools.png)
 
-<details>
-<summary>查看更多：登录、工作台、深色主题与 MCP 配置</summary>
-
-#### 登录
-
-![windseek 登录页](docs/images/login.png)
-
-#### 工作台
-
-![角色统计、快捷入口与最近会话](docs/images/dashboard.png)
-
-#### 深色主题
-
-![深色模式下的问答助手](docs/images/chat-dark.png)
-
-#### 本地 MCP 服务
+### 本地 MCP 服务
 
 支持启动命令、逐行参数与环境变量，进程在后端所在机器运行。
 
 ![stdio MCP 配置表单](docs/images/mcp-stdio.png)
 
-#### 云端 MCP 服务
+### 云端 MCP 服务
 
 支持 Streamable HTTP URL 与请求头；密钥字段不在管理接口中明文回显。
 
 ![Streamable HTTP MCP 配置表单](docs/images/mcp-http.png)
 
-</details>
+### 深色主题
+
+![深色模式下的问答助手](docs/images/chat-dark.png)
 
 ## 技术栈
 
