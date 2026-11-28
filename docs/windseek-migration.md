@@ -82,6 +82,16 @@
 - 证据：`.git/local-run/database-fix.json`、`live-api-validation.json`；均不含数据库密码或 JWT。登录验证正常增加了一次既有管理员登录计数和登录日志，没有新增验收账号。
 - 范围：没有修改应用源码、依赖或 README。此次仅修正本地环境配置，因此以真实 SQL 和 HTTP 复验为准；没有重复运行无关单元测试，也没有调用聊天模型、Embedding 或远端 MCP。
 
+## 后续：统一展示名称为 windseek
+
+2026-11-28，按用户要求统一使用小写 `windseek` 作为项目展示名。
+
+- 本地配置：只将 `.env` 的 `APP_NAME` 改为 `windseek`，其他配置值和 `0600` 文件权限均保持不变；更名前的配置备份在 `.git/local-run/.env.before-branding`。
+- 项目说明：README 标题改为 `windseek`，简介改为当前知识与问答平台能力说明；其余启动内容保持不变。
+- 已有正确配置：前端 Logo、登录注册页、页面标题、后端默认 `APP_NAME` 和 `.env.example` 已为 `windseek`，无需重复修改。数据库名、实际目录和历史原始输入不作为展示名称更改。
+- 生效验证：已重启本项目后端，根接口 `name`、健康接口 `app`、OpenAPI `info.title` 和前端 HTML 标题均为 `windseek`。前端继续运行，无需重新构建。
+- 本地证据：`.git/local-run/branding-verification.json`；没有修改应用源码或依赖，因此未重复运行单元测试。
+
 ## 恢复与继续修改
 
 - 本地备份入口：`.git/windseek-migration/20261128/`，包含迁移前快照、README 原文及 patch、文件摘要和决策轨迹。

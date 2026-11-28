@@ -1,8 +1,8 @@
-# zst-agent · windseek 增强版
+# windseek
 
 基于 **FastAPI + Vue 3** 的知识与问答平台
 
-本仓库由原智扫通 Agent 同步升级到 windseek 增强版，包含前后端优化、多知识库隔离和 MCP 配置管理。后端保留增强版的 `windseek` 包名，仓库目录仍为 `zst_agent`。
+集成多知识库管理、RAG 智能问答与 MCP 工具调用，支持流式对话和多会话管理。
 
 本次代码差异、迁移决定、验证结果和本地数据恢复位置见 [迁移记录](docs/windseek-migration.md)。
 
