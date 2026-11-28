@@ -54,7 +54,6 @@ export default defineConfig({
       output: {
         manualChunks: {
           'element-plus': ['element-plus'],
-          'echarts': ['echarts', 'vue-echarts'],
         },
       },
     },

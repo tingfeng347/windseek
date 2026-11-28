@@ -1,6 +1,8 @@
-import axios, { type AxiosInstance, type AxiosRequestConfig, type AxiosResponse } from 'axios'
+import axios, { type AxiosInstance, type AxiosResponse } from 'axios'
 import { ElMessage } from 'element-plus'
 import { useAuthStore } from '@/stores/auth'
+import { useChatStore } from '@/stores/chat'
+import { useUserStore } from '@/stores/user'
 import router from '@/router'
 import type { ApiResponse } from '@/types/api'
 
@@ -13,19 +15,17 @@ const request: AxiosInstance = axios.create({
   }
 })
 
-type RetryableRequestConfig = AxiosRequestConfig & {
-  _retry?: boolean
-}
+let refreshPromise: Promise<boolean> | null = null
 
-function redirectToLogin() {
-  const currentRoute = router.currentRoute.value
+async function ensureTokenRefreshed() {
+  if (!refreshPromise) {
+    const authStore = useAuthStore()
+    refreshPromise = authStore.refresh().finally(() => {
+      refreshPromise = null
+    })
+  }
 
-  if (currentRoute.path === '/login') return
-
-  router.replace({
-    path: '/login',
-    query: currentRoute.meta.requiresAuth === false ? {} : { redirect: currentRoute.fullPath }
-  })
+  return refreshPromise
 }
 
 // 请求拦截器
@@ -47,25 +47,45 @@ request.interceptors.request.use(
 
 // 响应拦截器
 request.interceptors.response.use(
-  (response: AxiosResponse<ApiResponse>) => {
-    const res = response.data
+  (response: AxiosResponse) => {
+    // 对 blob/arraybuffer 等非 JSON 响应（如图片/视频）跳过业务 code 校验
+    const rt = response.config?.responseType
+    if (rt === 'blob' || rt === 'arraybuffer') {
+      return response
+    }
+
+    const res = response.data as ApiResponse | unknown
     
-    // 业务错误处理
-    if (res.code !== 200) {
-      ElMessage.error(res.message || '请求失败')
-      return Promise.reject(new Error(res.message || '请求失败'))
+    // 仅对“统一响应格式”进行业务错误处理
+    if (res && typeof res === 'object' && 'code' in res) {
+      const apiRes = res as ApiResponse
+      if (apiRes.code !== 200) {
+        ElMessage.error(apiRes.message || '请求失败')
+        return Promise.reject(new Error(apiRes.message || '请求失败'))
+      }
     }
     
     return response
   },
   async (error) => {
     const { response, config } = error
-    const retryConfig = config as RetryableRequestConfig | undefined
+    const retryCount = (config as any)?._retryCount ?? 0
+    
+    // 后端未完全启动时首次请求会报 ECONNREFUSED（response 为 undefined）
+    // 对这类"连接被拒"错误自动重试一次，给后端启动留出时间
+    if (!response && retryCount < 1) {
+      ;(config as any)._retryCount = retryCount + 1
+      try {
+        const res = await request(config)
+        return res
+      } catch {
+        // 重试仍然失败，走下面统一错误处理
+      }
+    }
     
     if (response) {
-      const requestUrl = retryConfig?.url || ''
-      const isLoginRequest = requestUrl.includes('/auth/login')
-      const isRefreshRequest = requestUrl.includes('/auth/refresh')
+      const isLoginRequest = config?.url?.includes('/auth/login')
+      const isRefreshRequest = config?.url?.includes('/auth/refresh')
       
       switch (response.status) {
         case 400:
@@ -76,38 +96,32 @@ request.interceptors.response.use(
           // 如果是登录接口的 401 错误，直接显示后端返回的错误信息
           if (isLoginRequest) {
             ElMessage.error(response.data?.detail || '用户名或密码错误')
-          } else if (isRefreshRequest) {
-            // refresh token 自身失效时不能再次刷新，否则会形成 401 循环
-            const authStore = useAuthStore()
-            authStore.logout()
+          } else if (!isRefreshRequest && !(config as any)?._retryAfterRefresh) {
+            const refreshed = await ensureTokenRefreshed()
+
+            if (refreshed) {
+              ;(config as any)._retryAfterRefresh = true
+              config.headers = config.headers ?? {}
+
+              const token = useAuthStore().getToken()
+              if (token) {
+                config.headers.Authorization = `Bearer ${token}`
+              }
+
+              return request(config)
+            }
+
             ElMessage.error('登录已过期，请重新登录')
-            redirectToLogin()
+            useAuthStore().logout()
+            useUserStore().clearUserInfo()
+            useChatStore().resetStore()
+            router.push('/login')
           } else {
-            // Token 过期，尝试刷新
-            const authStore = useAuthStore()
-            if (retryConfig?._retry) {
-              authStore.logout()
-              ElMessage.error('登录已过期，请重新登录')
-              redirectToLogin()
-              break
-            }
-
-            if (retryConfig) {
-              retryConfig._retry = true
-            }
-
-            const refreshed = await authStore.refresh()
-            
-            if (!refreshed) {
-              ElMessage.error('登录已过期，请重新登录')
-              authStore.logout()
-              redirectToLogin()
-              break
-            }
-
-            if (retryConfig) {
-              return request(retryConfig)
-            }
+            ElMessage.error('登录已过期，请重新登录')
+            useAuthStore().logout()
+            useUserStore().clearUserInfo()
+            useChatStore().resetStore()
+            router.push('/login')
           }
           break
         case 403:

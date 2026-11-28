@@ -1,34 +1,6 @@
 <template>
   <div class="login-container">
-    <!-- 左侧装饰区域 -->
-    <div class="login-left">
-      <div class="decoration-content">
-        <div class="logo-area">
-          <el-icon :size="64" color="#fff"><ChatDotRound /></el-icon>
-          <h1>智扫通</h1>
-          <p>智能客服管理系统</p>
-        </div>
-        <div class="feature-list">
-          <div class="feature-item">
-            <el-icon><CircleCheck /></el-icon>
-            <span>AI智能对话，精准解答</span>
-          </div>
-          <div class="feature-item">
-            <el-icon><CircleCheck /></el-icon>
-            <span>知识库检索，快速响应</span>
-          </div>
-          <div class="feature-item">
-            <el-icon><CircleCheck /></el-icon>
-            <span>多轮对话，上下文理解</span>
-          </div>
-        </div>
-      </div>
-      <div class="decoration-circles">
-        <div class="circle circle-1"></div>
-        <div class="circle circle-2"></div>
-        <div class="circle circle-3"></div>
-      </div>
-    </div>
+    <AuthShowcasePanel class="login-left" variant="login" />
 
     <!-- 右侧登录表单 -->
     <div class="login-right">
@@ -96,9 +68,10 @@
 import { ref, reactive } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
-import { User, Lock, ChatDotRound, CircleCheck, Message, ChatDotSquare, Promotion } from '@element-plus/icons-vue'
+import { User, Lock } from '@element-plus/icons-vue'
 import { useAuthStore } from '@/stores/auth'
 import { useUserStore } from '@/stores/user'
+import AuthShowcasePanel from '@/components/auth/AuthShowcasePanel.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -140,9 +113,8 @@ async function handleLogin() {
     if (redirect) {
       router.push(redirect)
     } else {
-      // 根据用户角色跳转到不同页面
-      const defaultPath = userStore.userInfo?.is_superuser ? '/dashboard' : '/chat'
-      router.push(defaultPath)
+      // 默认进入工作台
+      router.push('/dashboard')
     }
   } catch (error) {
     // 错误已在响应拦截器中处理，这里不需要重复提示
@@ -157,87 +129,12 @@ async function handleLogin() {
   width: 100%;
   height: 100vh;
   display: flex;
-  background: #f0f2f5;
+  background: var(--bg-color);
 }
 
 .login-left {
   flex: 1;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  overflow: hidden;
-
-  .decoration-content {
-    position: relative;
-    z-index: 10;
-    color: #fff;
-    text-align: center;
-    padding: 40px;
-
-    .logo-area {
-      margin-bottom: 60px;
-
-      h1 {
-        font-size: 42px;
-        font-weight: 600;
-        margin: 20px 0 10px;
-      }
-
-      p {
-        font-size: 18px;
-        opacity: 0.9;
-      }
-    }
-
-    .feature-list {
-      .feature-item {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 12px;
-        margin-bottom: 20px;
-        font-size: 16px;
-
-        .el-icon {
-          font-size: 20px;
-        }
-      }
-    }
-  }
-
-  .decoration-circles {
-    position: absolute;
-    inset: 0;
-
-    .circle {
-      position: absolute;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.1);
-    }
-
-    .circle-1 {
-      width: 400px;
-      height: 400px;
-      top: -100px;
-      right: -100px;
-    }
-
-    .circle-2 {
-      width: 300px;
-      height: 300px;
-      bottom: -50px;
-      left: -100px;
-    }
-
-    .circle-3 {
-      width: 200px;
-      height: 200px;
-      top: 50%;
-      left: 20%;
-    }
-  }
+  min-width: 0;
 }
 
 .login-right {

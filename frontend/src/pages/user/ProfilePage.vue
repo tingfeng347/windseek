@@ -63,10 +63,6 @@
                   <el-input v-model="basicForm.nickname" placeholder="请输入昵称" />
                 </el-form-item>
 
-                <el-form-item label="头像URL" prop="avatar">
-                  <el-input v-model="basicForm.avatar" placeholder="请输入头像URL" />
-                </el-form-item>
-
                 <el-form-item label="手机号" prop="phone">
                   <el-input v-model="basicForm.phone" placeholder="请输入手机号" />
                 </el-form-item>
@@ -159,6 +155,17 @@
                   </template>
                 </el-table-column>
               </el-table>
+              <div class="log-pagination">
+                <el-pagination
+                  v-model:current-page="logPagination.page"
+                  v-model:page-size="logPagination.pageSize"
+                  :total="logPagination.total"
+                  :page-sizes="[10, 20, 50]"
+                  layout="total, sizes, prev, pager, next"
+                  @size-change="handleLogSizeChange"
+                  @current-change="handleLogPageChange"
+                />
+              </div>
             </div>
           </el-tab-pane>
         </el-tabs>
@@ -182,11 +189,15 @@ const passwordFormRef = ref<FormInstance>()
 const basicLoading = ref(false)
 const passwordLoading = ref(false)
 const loginLogs = ref<any[]>([])
+const logPagination = reactive({
+  page: 1,
+  pageSize: 10,
+  total: 0
+})
 
 // 基本信息表单
 const basicForm = reactive({
   nickname: '',
-  avatar: '',
   phone: ''
 })
 
@@ -207,7 +218,7 @@ const basicRules: FormRules = {
   ]
 }
 
-const validateConfirmPassword = (rule: any, value: string, callback: any) => {
+const validateConfirmPassword = (_rule: any, value: string, callback: any) => {
   if (value !== passwordForm.new_password) {
     callback(new Error('两次输入的密码不一致'))
   } else {
@@ -239,7 +250,6 @@ function formatDate(date?: string): string {
 function initFormData() {
   if (userStore.userInfo) {
     basicForm.nickname = userStore.userInfo.nickname || ''
-    basicForm.avatar = userStore.userInfo.avatar || ''
     basicForm.phone = userStore.userInfo.phone || ''
   }
 }
@@ -254,6 +264,8 @@ async function handleUpdateBasic() {
     const res = await updateUserInfo(basicForm)
     if (res.code === 200) {
       ElMessage.success('更新成功')
+      // 强制清除缓存并重新拉取
+      userStore.clearUserInfo()
       await userStore.fetchUserInfo()
     }
   } catch (error: any) {
@@ -288,13 +300,26 @@ async function handleChangePassword() {
 // 获取登录日志
 async function fetchLoginLogs() {
   try {
-    const res = await getLoginLogs(20)
+    const res = await getLoginLogs(100)
     if (res.code === 200 && res.data) {
-      loginLogs.value = res.data
+      logPagination.total = res.data.length
+      const start = (logPagination.page - 1) * logPagination.pageSize
+      loginLogs.value = res.data.slice(start, start + logPagination.pageSize)
     }
   } catch (error) {
     console.error('获取登录日志失败:', error)
   }
+}
+
+function handleLogPageChange(page: number) {
+  logPagination.page = page
+  fetchLoginLogs()
+}
+
+function handleLogSizeChange(size: number) {
+  logPagination.pageSize = size
+  logPagination.page = 1
+  fetchLoginLogs()
 }
 
 // 监听用户信息变化
@@ -437,6 +462,12 @@ onMounted(() => {
 
     .profile-form {
       max-width: 500px;
+    }
+
+    .log-pagination {
+      margin-top: 16px;
+      display: flex;
+      justify-content: flex-end;
     }
   }
 }

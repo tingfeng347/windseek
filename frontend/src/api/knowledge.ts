@@ -1,4 +1,4 @@
-import { get, post, del } from './index'
+import { get, post, put, del } from './index'
 import type { ApiResponse } from '@/types/api'
 
 export interface KnowledgeFile {
@@ -23,22 +23,32 @@ export interface KnowledgeStats {
   chroma_size: number
 }
 
+export interface KnowledgeBase {
+  id: string
+  name: string
+}
+
+export const getKnowledgeBases = () => get<KnowledgeBase[]>('/knowledge/bases')
+export const createKnowledgeBase = (name: string) => post<KnowledgeBase>('/knowledge/bases', { name })
+export const renameKnowledgeBase = (id: string, name: string) => put<KnowledgeBase>(`/knowledge/bases/${encodeURIComponent(id)}`, { name })
+export const deleteKnowledgeBase = (id: string) => del<void>(`/knowledge/bases/${encodeURIComponent(id)}`)
+
 /**
  * 获取知识库文件列表
  */
-export function getKnowledgeFiles(): Promise<ApiResponse<KnowledgeFilesResponse>> {
-  return get<KnowledgeFilesResponse>('/knowledge/files')
+export function getKnowledgeFiles(baseId = 'default'): Promise<ApiResponse<KnowledgeFilesResponse>> {
+  return get<KnowledgeFilesResponse>('/knowledge/files', { base_id: baseId })
 }
 
 /**
  * 上传知识库文件
  */
-export async function uploadKnowledgeFile(file: File): Promise<ApiResponse<any>> {
+export async function uploadKnowledgeFile(file: File, baseId = 'default'): Promise<ApiResponse<any>> {
   const formData = new FormData()
   formData.append('file', file)
   
   // 从 pinia persist 的存储中获取 token
-  const authData = localStorage.getItem('zst-auth')
+  const authData = localStorage.getItem('windseek-auth')
   let token = ''
   if (authData) {
     try {
@@ -49,7 +59,7 @@ export async function uploadKnowledgeFile(file: File): Promise<ApiResponse<any>>
     }
   }
   
-  const response = await fetch('/api/v1/knowledge/upload', {
+  const response = await fetch(`/api/v1/knowledge/upload?base_id=${encodeURIComponent(baseId)}`, {
     method: 'POST',
     headers: {
       'Authorization': `Bearer ${token}`
@@ -70,27 +80,27 @@ export async function uploadKnowledgeFile(file: File): Promise<ApiResponse<any>>
 /**
  * 删除知识库文件
  */
-export function deleteKnowledgeFile(filename: string): Promise<ApiResponse<void>> {
-  return del(`/knowledge/files/${encodeURIComponent(filename)}`)
+export function deleteKnowledgeFile(filename: string, baseId = 'default'): Promise<ApiResponse<void>> {
+  return del(`/knowledge/files/${encodeURIComponent(filename)}`, { base_id: baseId })
 }
 
 /**
  * 执行向量化
  */
-export function vectorizeKnowledge(): Promise<ApiResponse<{ message: string; vectorized_count: number }>> {
-  return post('/knowledge/vectorize', {})
+export function vectorizeKnowledge(baseId = 'default'): Promise<ApiResponse<{ message: string; vectorized_count: number }>> {
+  return post(`/knowledge/vectorize?base_id=${encodeURIComponent(baseId)}`, {})
 }
 
 /**
  * 获取知识库统计
  */
-export function getKnowledgeStats(): Promise<ApiResponse<KnowledgeStats>> {
-  return get<KnowledgeStats>('/knowledge/stats')
+export function getKnowledgeStats(baseId = 'default'): Promise<ApiResponse<KnowledgeStats>> {
+  return get<KnowledgeStats>('/knowledge/stats', { base_id: baseId })
 }
 
 /**
  * 优化向量数据库
  */
-export function optimizeVectorDb(): Promise<ApiResponse<{ new_size: number }>> {
-  return post('/knowledge/optimize', {})
+export function optimizeVectorDb(baseId = 'default'): Promise<ApiResponse<{ new_size: number }>> {
+  return post(`/knowledge/optimize?base_id=${encodeURIComponent(baseId)}`, {})
 }

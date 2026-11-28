@@ -28,20 +28,25 @@ export const useChatStore = defineStore('chat', () => {
   }
 
   async function loadSession(sessionId: string) {
+    const previousSessionId = currentSessionId.value
     currentSessionId.value = sessionId
     try {
       const res = await getSessionDetail(sessionId)
       if (res.code === 200 && res.data) {
-        messages.value = res.data.messages || []
+        const loaded = res.data.messages || []
+        if (currentSessionId.value === sessionId) messages.value = loaded
+        return loaded
       }
     } catch (error) {
       console.error('加载会话失败:', error)
     }
+    if (currentSessionId.value === sessionId) currentSessionId.value = previousSessionId
+    return null
   }
 
-  async function newSession(title?: string) {
+  async function newSession(title?: string, knowledgeBaseId = 'default') {
     try {
-      const res = await createSession(title)
+      const res = await createSession(title, knowledgeBaseId)
       if (res.code === 200 && res.data) {
         const session = res.data as ChatSession
         sessions.value.unshift(session)
@@ -64,10 +69,12 @@ export const useChatStore = defineStore('chat', () => {
           currentSessionId.value = sessions.value[0]?.session_id || ''
           messages.value = []
         }
+        return true
       }
     } catch (error) {
       console.error('删除会话失败:', error)
     }
+    return false
   }
 
   function addMessage(message: ChatMessage) {
@@ -91,6 +98,13 @@ export const useChatStore = defineStore('chat', () => {
     messages.value = []
   }
 
+  function resetStore() {
+    sessions.value = []
+    currentSessionId.value = ''
+    messages.value = []
+    isLoading.value = false
+  }
+
   return {
     sessions,
     currentSessionId,
@@ -104,6 +118,7 @@ export const useChatStore = defineStore('chat', () => {
     addMessage,
     updateLastMessage,
     setSessionId,
-    clearMessages
+    clearMessages,
+    resetStore
   }
 })

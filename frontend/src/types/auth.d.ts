@@ -1,4 +1,4 @@
-// 登录表单
+﻿// 登录表单
 export interface LoginForm {
   username: string
   password: string
@@ -26,7 +26,6 @@ export interface UserInfo {
   username: string
   email: string
   nickname?: string
-  avatar?: string
   phone?: string
   is_active: boolean
   is_superuser: boolean

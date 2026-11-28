@@ -12,7 +12,7 @@
   
   // 背景色
   --bg-color: #f5f7fa;
-  --bg-color-page: #f5f7fa;
+  --bg-color-page: #ffffff;
   --bg-color-container: #ffffff;
   --bg-color-overlay: #ffffff;
   --bg-color-muted: #f4f4f5;
@@ -52,13 +52,19 @@
   --tab-bg: #ffffff;
   --tab-bg-active: #f0f0f0;
   --tab-text: #5c5c5c;
+
+  // 视频占位框
+  --video-placeholder-bg: #ffffff;
+  --video-placeholder-border: rgba(0, 0, 0, 0.15);
+  --video-placeholder-icon: rgba(0, 0, 0, 0.3);
+  --video-placeholder-text: rgba(0, 0, 0, 0.45);
 }
 
 // ========== 暗黑模式 ==========
 html.dark {
   // 背景色 - 深色系
   --bg-color: #1a1a2e;
-  --bg-color-page: #16213e;
+  --bg-color-page: #1f2937;
   --bg-color-container: #1f2937;
   --bg-color-overlay: #252d3a;
   --bg-color-muted: #374151;
@@ -98,6 +104,12 @@ html.dark {
   --tab-bg: #1f2937;
   --tab-bg-active: #374151;
   --tab-text: #d1d5db;
+
+  // 视频占位框
+  --video-placeholder-bg: #1f2937;
+  --video-placeholder-border: rgba(255, 255, 255, 0.12);
+  --video-placeholder-icon: rgba(255, 255, 255, 0.3);
+  --video-placeholder-text: rgba(255, 255, 255, 0.45);
   
   // Element Plus 暗黑模式覆盖
   --el-bg-color: #1f2937;

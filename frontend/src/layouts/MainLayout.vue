@@ -2,8 +2,8 @@
   <el-container class="main-layout">
     <el-aside :width="isCollapse ? '64px' : '220px'" class="layout-aside">
       <div class="logo-container">
-        <el-icon :size="32" color="#fff"><ChatDotRound /></el-icon>
-        <span v-show="!isCollapse" class="logo-text">智扫通</span>
+        <el-icon :size="25" color="#fff"><Search /></el-icon>
+        <span v-show="!isCollapse" class="logo-text">windseek</span>
       </div>
 
       <el-menu
@@ -16,14 +16,14 @@
         router
         class="aside-menu"
       >
-        <el-menu-item index="/dashboard" v-if="userStore.userInfo?.is_superuser">
+        <el-menu-item index="/dashboard">
           <el-icon><Monitor /></el-icon>
           <template #title>工作台</template>
         </el-menu-item>
 
         <el-menu-item index="/chat">
           <el-icon><ChatDotRound /></el-icon>
-          <template #title>智能客服</template>
+          <template #title>问答助手</template>
         </el-menu-item>
 
         <template v-if="userStore.userInfo?.is_superuser">
@@ -40,6 +40,10 @@
             <el-menu-item index="/system/users">
               <el-icon><User /></el-icon>
               <template #title>用户管理</template>
+            </el-menu-item>
+            <el-menu-item index="/system/mcp">
+              <el-icon><Connection /></el-icon>
+              <template #title>MCP 配置</template>
             </el-menu-item>
           </el-sub-menu>
         </template>
@@ -67,14 +71,6 @@
         </div>
 
         <div class="header-right">
-          <el-input
-            v-model="searchText"
-            placeholder="搜索"
-            :prefix-icon="Search"
-            class="header-search"
-            clearable
-          />
-
           <el-tooltip content="全屏" placement="bottom">
             <el-icon class="header-icon" @click="toggleFullscreen">
               <FullScreen />
@@ -146,21 +142,35 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import {
-  ChatDotRound, Monitor, Setting, User, Fold, Expand,
-  Search, FullScreen, ArrowDown, SwitchButton, Close, Moon, Sunny, Collection
+  ChatDotRound,
+  Monitor,
+  Setting,
+  User,
+  Fold,
+  Expand,
+  Search,
+  FullScreen,
+  ArrowDown,
+  SwitchButton,
+  Close,
+  Moon,
+  Sunny,
+  Collection
+  ,Connection
 } from '@element-plus/icons-vue'
 import { useAuthStore } from '@/stores/auth'
 import { useUserStore } from '@/stores/user'
 import { useThemeStore } from '@/stores/theme'
+import { useChatStore } from '@/stores/chat'
 
 const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
 const userStore = useUserStore()
 const themeStore = useThemeStore()
+const chatStore = useChatStore()
 
 const isCollapse = ref(false)
-const searchText = ref('')
 
 // 标签页
 interface Tab {
@@ -228,6 +238,7 @@ async function handleLogout() {
     
     authStore.logout()
     userStore.clearUserInfo()
+    chatStore.resetStore()
     ElMessage.success('已退出登录')
     router.push('/login')
   } catch {

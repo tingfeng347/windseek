@@ -1,5 +1,18 @@
 <template>
   <div class="knowledge-page">
+    <div class="base-toolbar">
+      <div class="base-picker">
+        <span class="base-label">当前知识库</span>
+        <el-select v-model="selectedBaseId" class="base-select" @change="loadFiles">
+          <el-option v-for="base in bases" :key="base.id" :label="base.name" :value="base.id" />
+        </el-select>
+      </div>
+      <div class="base-actions">
+        <el-button :icon="Plus" type="primary" @click="handleCreateBase">新建知识库</el-button>
+        <el-button :icon="Edit" :disabled="selectedBaseId === 'default'" @click="handleRenameBase">重命名</el-button>
+        <el-button :icon="Delete" type="danger" plain :disabled="selectedBaseId === 'default'" @click="handleDeleteBase">删除</el-button>
+      </div>
+    </div>
     <!-- 统计卡片 -->
     <div class="stats-row">
       <div class="stat-card">
@@ -51,7 +64,7 @@
           :show-file-list="false"
           :before-upload="handleBeforeUpload"
           :http-request="handleUpload"
-          accept=".txt,.pdf,.csv,.md"
+          accept=".txt,.pdf,.csv,.md,.doc,.docx"
           multiple
         >
           <el-button type="primary" :icon="Upload">上传文件</el-button>
@@ -175,7 +188,7 @@
               :show-file-list="false"
               :before-upload="handleBeforeUpload"
               :http-request="handleUpload"
-              accept=".txt,.pdf,.csv,.md"
+              accept=".txt,.pdf,.csv,.md,.doc,.docx"
             >
               <el-button type="primary">上传第一个文件</el-button>
             </el-upload>
@@ -196,19 +209,19 @@
         <div class="tip-item">
           <el-icon class="tip-icon"><Upload /></el-icon>
           <div class="tip-text">
-            <strong>上传文件</strong>：支持 TXT、PDF、CSV、MD格式的知识库文件
+            <strong>上传文件</strong>：支持 Word、TXT、PDF、CSV、MD格式的知识库文件
           </div>
         </div>
         <div class="tip-item">
           <el-icon class="tip-icon"><Promotion /></el-icon>
           <div class="tip-text">
-            <strong>向量化</strong>：将新上传的文件转换为向量，供智能客服检索使用
+            <strong>向量化</strong>：将新上传的文件转换为向量，供问答助手检索使用
           </div>
         </div>
         <div class="tip-item">
           <el-icon class="tip-icon"><ChatDotRound /></el-icon>
           <div class="tip-text">
-            <strong>智能问答</strong>：向量化后的知识库将自动用于智能客服的回答
+            <strong>智能问答</strong>：向量化后的知识库将自动用于问答助手的回答
           </div>
         </div>
       </div>
@@ -218,15 +231,16 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { 
   Folder, Collection, DataLine, Cpu, Upload, Promotion, Refresh, Search,
-  Document, Grid, Delete, Check, InfoFilled, ChatDotRound, MagicStick, Connection
+  Document, Grid, Delete, Check, InfoFilled, ChatDotRound, MagicStick, Plus, Edit
 } from '@element-plus/icons-vue'
 import { 
   getKnowledgeFiles, uploadKnowledgeFile, deleteKnowledgeFile, 
   vectorizeKnowledge, getKnowledgeStats, optimizeVectorDb,
-  type KnowledgeFile, type KnowledgeStats
+  getKnowledgeBases, createKnowledgeBase, renameKnowledgeBase, deleteKnowledgeBase,
+  type KnowledgeFile, type KnowledgeStats, type KnowledgeBase
 } from '@/api/knowledge'
 
 const loading = ref(false)
@@ -234,6 +248,9 @@ const vectorizing = ref(false)
 const optimizing = ref(false)
 const searchText = ref('')
 const files = ref<KnowledgeFile[]>([])
+const bases = ref<KnowledgeBase[]>([])
+const selectedBaseId = ref('default')
+let loadGeneration = 0
 const stats = ref<KnowledgeStats>({
   file_count: 0,
   total_size: 0,
@@ -280,23 +297,29 @@ function getFileIconClass(type: string): string {
 }
 
 // 获取文件标签类型
-function getFileTagType(type: string): '' | 'success' | 'warning' | 'info' | 'danger' {
-  const map: Record<string, '' | 'success' | 'warning' | 'info' | 'danger'> = {
-    '.txt': '',
+function getFileTagType(type: string): 'primary' | 'success' | 'warning' | 'info' | 'danger' {
+  const map: Record<string, 'primary' | 'success' | 'warning' | 'info' | 'danger'> = {
+    '.txt': 'primary',
     '.pdf': 'danger',
-    '.csv': 'success'
+    '.csv': 'success',
+    '.md': 'info'
   }
-  return map[type] || 'info'
+  return map[type] || 'primary'
 }
 
 // 加载文件列表
 async function loadFiles() {
+  const generation = ++loadGeneration
+  const baseId = selectedBaseId.value
+  files.value = []
+  stats.value = { file_count: 0, total_size: 0, vectorized_count: 0, chroma_size: 0 }
   loading.value = true
   try {
     const [filesRes, statsRes] = await Promise.all([
-      getKnowledgeFiles(),
-      getKnowledgeStats()
+      getKnowledgeFiles(baseId),
+      getKnowledgeStats(baseId)
     ])
+    if (generation !== loadGeneration) return
     if (filesRes.data) {
       files.value = filesRes.data.files
     }
@@ -306,17 +329,62 @@ async function loadFiles() {
   } catch (error) {
     ElMessage.error('加载失败')
   } finally {
-    loading.value = false
+    if (generation === loadGeneration) loading.value = false
   }
+}
+
+async function loadBases() {
+  const res = await getKnowledgeBases()
+  bases.value = res.data || []
+  if (!bases.value.some(base => base.id === selectedBaseId.value)) selectedBaseId.value = 'default'
+}
+
+async function handleCreateBase() {
+  try {
+    const result = await ElMessageBox.prompt('知识库名称', '新建知识库', { inputValidator: value => !!value.trim() || '请输入名称' })
+    if (typeof result === 'string') return
+    const { value } = result
+    const res = await createKnowledgeBase(value.trim())
+    await loadBases()
+    selectedBaseId.value = res.data?.id || 'default'
+    await loadFiles()
+    ElMessage.success('知识库已创建')
+  } catch { /* 取消或请求错误已由全局处理 */ }
+}
+
+async function handleRenameBase() {
+  const base = bases.value.find(item => item.id === selectedBaseId.value)
+  if (!base || base.id === 'default') return
+  try {
+    const result = await ElMessageBox.prompt('知识库名称', '重命名', { inputValue: base.name, inputValidator: value => !!value.trim() || '请输入名称' })
+    if (typeof result === 'string') return
+    const { value } = result
+    await renameKnowledgeBase(base.id, value.trim())
+    await loadBases()
+    ElMessage.success('已重命名')
+  } catch { /* 取消或请求错误已由全局处理 */ }
+}
+
+async function handleDeleteBase() {
+  const base = bases.value.find(item => item.id === selectedBaseId.value)
+  if (!base || base.id === 'default') return
+  try {
+    await ElMessageBox.confirm(`删除「${base.name}」及其中所有文件？有关联对话的知识库需先删除对话。`, '删除知识库', { type: 'warning' })
+    await deleteKnowledgeBase(base.id)
+    selectedBaseId.value = 'default'
+    await loadBases()
+    await loadFiles()
+    ElMessage.success('知识库已删除')
+  } catch { /* 取消或请求错误已由全局处理 */ }
 }
 
 // 上传前检查
 function handleBeforeUpload(file: File) {
-  const allowedTypes = ['.txt', '.pdf', '.csv', '.md']
+  const allowedTypes = ['.txt', '.pdf', '.csv', '.md', '.doc', '.docx']
   const ext = '.' + file.name.split('.').pop()?.toLowerCase()
   
   if (!allowedTypes.includes(ext)) {
-    ElMessage.error('仅支持 TXT、PDF、CSV、MD 格式的文件')
+    ElMessage.error('仅支持 Word、TXT、PDF、CSV、MD 格式的文件')
     return false
   }
   
@@ -331,10 +399,11 @@ function handleBeforeUpload(file: File) {
 
 // 上传文件
 async function handleUpload(options: any) {
+  const baseId = selectedBaseId.value
   try {
-    await uploadKnowledgeFile(options.file)
+    await uploadKnowledgeFile(options.file, baseId)
     ElMessage.success('上传成功')
-    loadFiles()
+    if (selectedBaseId.value === baseId) loadFiles()
   } catch (error: any) {
     ElMessage.error(error.message || '上传失败')
   }
@@ -342,10 +411,11 @@ async function handleUpload(options: any) {
 
 // 删除文件
 async function handleDelete(filename: string) {
+  const baseId = selectedBaseId.value
   try {
-    await deleteKnowledgeFile(filename)
+    await deleteKnowledgeFile(filename, baseId)
     ElMessage.success('删除成功')
-    loadFiles()
+    if (selectedBaseId.value === baseId) loadFiles()
   } catch (error) {
     ElMessage.error('删除失败')
   }
@@ -353,11 +423,12 @@ async function handleDelete(filename: string) {
 
 // 向量化
 async function handleVectorize() {
+  const baseId = selectedBaseId.value
   vectorizing.value = true
   try {
-    const res = await vectorizeKnowledge()
+    const res = await vectorizeKnowledge(baseId)
     ElMessage.success(`向量化完成，共 ${res.data?.vectorized_count || 0} 个文件`)
-    loadFiles()
+    if (selectedBaseId.value === baseId) loadFiles()
   } catch (error: any) {
     ElMessage.error(error.message || '向量化失败')
   } finally {
@@ -367,11 +438,12 @@ async function handleVectorize() {
 
 // 优化数据库
 async function handleOptimize() {
+  const baseId = selectedBaseId.value
   optimizing.value = true
   try {
-    const res = await optimizeVectorDb()
+    const res = await optimizeVectorDb(baseId)
     ElMessage.success(`优化完成，当前向量库大小: ${formatSize(res.data?.new_size || 0)}`)
-    loadFiles()
+    if (selectedBaseId.value === baseId) loadFiles()
   } catch (error: any) {
     ElMessage.error(error.message || '优化失败')
   } finally {
@@ -379,14 +451,20 @@ async function handleOptimize() {
   }
 }
 
-onMounted(() => {
-  loadFiles()
+onMounted(async () => {
+  await loadBases()
+  await loadFiles()
 })
 </script>
 
 <style lang="scss" scoped>
 .knowledge-page {
   padding: 20px;
+
+  .base-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+  .base-picker, .base-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .base-label { color: var(--text-color-secondary); white-space: nowrap; }
+  .base-select { width: min(280px, 70vw); }
   
   .stats-row {
     display: grid;
