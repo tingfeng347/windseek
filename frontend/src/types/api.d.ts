@@ -26,9 +26,8 @@ export interface DashboardStatistics {
   unread_notifications: number
   total_notifications: number
   today_login_count: number
-  today_operations: number
+  knowledge_file_count: number
   total_sessions: number
-  total_messages: number
 }
 
 // 仪表盘用户信息

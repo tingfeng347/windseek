@@ -1,24 +1,6 @@
 <template>
   <div class="register-container">
-    <!-- 左侧装饰区域 -->
-    <div class="register-left">
-      <div class="decoration-content">
-        <div class="logo-area">
-          <el-icon :size="64" color="#fff"><ChatDotRound /></el-icon>
-          <h1>智扫通</h1>
-          <p>智能客服管理系统</p>
-        </div>
-        <div class="welcome-text">
-          <h3>开启智能客服之旅</h3>
-          <p>注册账号，体验 AI 驱动的智能对话服务</p>
-        </div>
-      </div>
-      <div class="decoration-circles">
-        <div class="circle circle-1"></div>
-        <div class="circle circle-2"></div>
-        <div class="circle circle-3"></div>
-      </div>
-    </div>
+    <AuthShowcasePanel class="register-left" variant="register" />
 
     <!-- 右侧注册表单 -->
     <div class="register-right">
@@ -117,8 +99,9 @@
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
-import { User, UserFilled, Lock, Message, ChatDotRound } from '@element-plus/icons-vue'
+import { User, UserFilled, Lock, Message } from '@element-plus/icons-vue'
 import { useAuthStore } from '@/stores/auth'
+import AuthShowcasePanel from '@/components/auth/AuthShowcasePanel.vue'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -136,7 +119,7 @@ const registerForm = reactive({
 })
 
 // 自定义验证器
-const validatePassword = (rule: any, value: string, callback: any) => {
+const validatePassword = (_rule: any, value: string, callback: any) => {
   if (value === '') {
     callback(new Error('请输入密码'))
   } else if (value.length < 6) {
@@ -149,7 +132,7 @@ const validatePassword = (rule: any, value: string, callback: any) => {
   }
 }
 
-const validateConfirmPassword = (rule: any, value: string, callback: any) => {
+const validateConfirmPassword = (_rule: any, value: string, callback: any) => {
   if (value === '') {
     callback(new Error('请再次输入密码'))
   } else if (value !== registerForm.password) {
@@ -159,7 +142,7 @@ const validateConfirmPassword = (rule: any, value: string, callback: any) => {
   }
 }
 
-const validateAgreement = (rule: any, value: boolean, callback: any) => {
+const validateAgreement = (_rule: any, value: boolean, callback: any) => {
   if (!value) {
     callback(new Error('请阅读并同意用户协议'))
   } else {
@@ -216,84 +199,12 @@ async function handleRegister() {
   width: 100%;
   height: 100vh;
   display: flex;
-  background: #f0f2f5;
+  background: var(--bg-color);
 }
 
 .register-left {
   flex: 1;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  overflow: hidden;
-
-  .decoration-content {
-    position: relative;
-    z-index: 10;
-    color: #fff;
-    text-align: center;
-    padding: 40px;
-
-    .logo-area {
-      margin-bottom: 60px;
-
-      h1 {
-        font-size: 42px;
-        font-weight: 600;
-        margin: 20px 0 10px;
-      }
-
-      p {
-        font-size: 18px;
-        opacity: 0.9;
-      }
-    }
-
-    .welcome-text {
-      h3 {
-        font-size: 24px;
-        margin-bottom: 15px;
-      }
-
-      p {
-        font-size: 16px;
-        opacity: 0.85;
-      }
-    }
-  }
-
-  .decoration-circles {
-    position: absolute;
-    inset: 0;
-
-    .circle {
-      position: absolute;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.1);
-    }
-
-    .circle-1 {
-      width: 400px;
-      height: 400px;
-      top: -100px;
-      right: -100px;
-    }
-
-    .circle-2 {
-      width: 300px;
-      height: 300px;
-      bottom: -50px;
-      left: -100px;
-    }
-
-    .circle-3 {
-      width: 200px;
-      height: 200px;
-      top: 50%;
-      left: 20%;
-    }
-  }
+  min-width: 0;
 }
 
 .register-right {

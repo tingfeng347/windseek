@@ -4,30 +4,55 @@
 
 # Python
 __pycache__/
-*.pyc
 *.py[cod]
+*.pyo
+*.egg
 *.egg-info/
-.venv/
-venv/
-
-# Environment
-.env
-
-# Logs
-logs/
-*.log
-
-# Database (local vector db)
-chroma_db/
-
-# Frontend
-node_modules/
 dist/
-dist-ssr/
-*.local
+build/
+*.so
+
+# Virtual Environment
+venv/
+.venv/
+env/
+.env/
+
+# Environment files
+.env
+.env.local
+.env.*.local
 
 # OS
 .DS_Store
 Thumbs.db
-md5.text
+
+# Data
+data/chroma_db/
+data/knowledge
+data/knowledge_bases/
+data/knowledge_vectors/
+data/knowledge_bases.json
+data/knowledge_session_bindings.json
+data/mcp_servers.json
+
+# Logs
+data/logs/
+logs/
+*.log
+
+# Eval outputs
+eval/output/
+
+# Frontend
+frontend/node_modules
+frontend/dist/
+frontend/*.timestamp-*.mjs
+
+# Local checks
+.ruff_cache/
+.pytest_cache/
+
+# Misc
+data/md5_store.txt
 

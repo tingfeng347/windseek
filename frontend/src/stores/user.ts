@@ -35,7 +35,7 @@ export const useUserStore = defineStore('user', () => {
   }
 }, {
   persist: {
-    key: 'zst-user',
+    key: 'windseek-user',
     storage: localStorage,
     paths: ['userInfo']
   }

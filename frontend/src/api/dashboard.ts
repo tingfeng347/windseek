@@ -16,7 +16,7 @@ export function getDashboardUserInfo(): Promise<ApiResponse<DashboardUserInfo>> 
 }
 
 /**
- * 获取最近活动
+ * 获取最近会话
  */
 export function getRecentActivities(limit: number = 10): Promise<ApiResponse<any[]>> {
   return get('/dashboard/recent-activities', { limit })

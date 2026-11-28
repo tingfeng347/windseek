@@ -1,15 +1,20 @@
 collection_name: agent
-persist_directory: chroma_db
-k: 3
-data_path: data
-md5_hex_store: md5.text
-allow_knowledge_file_type: ["txt", "pdf", "csv", "md"]
+persist_directory: data/chroma_db
+k: 10
+data_path: data/knowledge_bases/default
+md5_hex_store: data/knowledge_bases/default/.md5_store.txt
+allow_knowledge_file_type: ["txt", "pdf", "csv", "md","doc","docx"]
 
 chunk_size: 200
 chunk_overlap: 20
 separators: ["\n\n", "\n", ".", "!", "?", "。", "！", "？", " ", ""]
 
-# 混合检索配置
-final_match_max: 5
-rough_match_max: 5
-fine_match_max: 3
+# 混合检索配置（向量 + BM25 + RRF + 重排序）
+fusion_vector_k: 10
+fusion_bm25_k: 10
+fusion_rrf_top_k: 10
+fusion_final_top_k: 5
+
+
+
+

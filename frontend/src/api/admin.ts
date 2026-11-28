@@ -33,6 +33,8 @@ export interface UserCreateParams {
 }
 
 export interface UserUpdateParams {
+  username?: string
+  email?: string
   nickname?: string
   avatar?: string
   phone?: string

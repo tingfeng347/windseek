@@ -36,7 +36,7 @@ const routes: RouteRecordRaw[] = [
         path: 'chat',
         name: 'Chat',
         component: () => import('@/pages/chat/ChatPage.vue'),
-        meta: { title: '智能客服', icon: 'ChatDotRound' }
+        meta: { title: '问答助手', icon: 'ChatDotRound' }
       },
       {
         path: 'knowledge',
@@ -55,6 +55,12 @@ const routes: RouteRecordRaw[] = [
         name: 'UserManagement',
         component: () => import('@/pages/system/UserManagementPage.vue'),
         meta: { title: '用户管理', icon: 'User', requiresAdmin: true }
+      },
+      {
+        path: 'system/mcp',
+        name: 'McpManagement',
+        component: () => import('@/pages/system/McpManagementPage.vue'),
+        meta: { title: 'MCP 配置', icon: 'Connection', requiresAdmin: true }
       }
     ]
   },
@@ -73,12 +79,12 @@ const router = createRouter({
 })
 
 // 路由守卫
-router.beforeEach(async (to, from, next) => {
+router.beforeEach(async (to, _from, next) => {
   NProgress.start()
   
   // 设置页面标题
   const title = to.meta.title as string
-  document.title = title ? `${title} - 智扫通智能客服` : '智扫通智能客服'
+  document.title = title ? `${title} · windseek` : 'windseek'
   
   const authStore = useAuthStore()
   const userStore = useUserStore()
@@ -93,7 +99,7 @@ router.beforeEach(async (to, from, next) => {
     next({ path: '/' })
   } else if (to.path === '/') {
     // 访问根路径，根据用户角色重定向
-    const defaultPath = userStore.userInfo?.is_superuser ? '/dashboard' : '/chat'
+    const defaultPath = '/dashboard'
     next({ path: defaultPath })
   } else if (requiresAdmin) {
     // 需要管理员权限
@@ -103,7 +109,7 @@ router.beforeEach(async (to, from, next) => {
     }
     
     if (!userStore.userInfo?.is_superuser) {
-      // 不是管理员，跳转到智能客服页面
+      // 不是管理员，跳转到问答助手页面
       next({ path: '/chat' })
     } else {
       next()

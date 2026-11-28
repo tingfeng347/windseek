@@ -61,7 +61,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 }, {
   persist: {
-    key: 'zst-auth',
+    key: 'windseek-auth',
     storage: localStorage,
     paths: ['token', 'refreshToken']
   }

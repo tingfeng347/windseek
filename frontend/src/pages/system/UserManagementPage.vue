@@ -126,14 +126,12 @@
           <el-input
             v-model="formData.username"
             placeholder="请输入用户名"
-            :disabled="isEdit"
           />
         </el-form-item>
         <el-form-item label="邮箱" prop="email">
           <el-input
             v-model="formData.email"
             placeholder="请输入邮箱"
-            :disabled="isEdit"
           />
         </el-form-item>
         <el-form-item label="密码" prop="password" v-if="!isEdit">
@@ -233,7 +231,7 @@ const formRef = ref<FormInstance>()
 const resetPasswordFormRef = ref<FormInstance>()
 const router = useRouter()
 const authStore = useAuthStore()
-const currentUserInfo = ref<{ id: number; is_superuser: boolean } | null>(null)
+const currentUserInfo = ref<{ id: number; is_superuser: boolean; is_active: boolean } | null>(null)
 
 const searchForm = reactive({
   keyword: ''
@@ -288,7 +286,7 @@ const formRules: FormRules = {
   ]
 }
 
-const validateConfirmPassword = (rule: any, value: string, callback: any) => {
+const validateConfirmPassword = (_rule: any, value: string, callback: any) => {
   if (value !== resetPasswordForm.new_password) {
     callback(new Error('两次输入的密码不一致'))
   } else {
@@ -318,7 +316,8 @@ async function fetchCurrentUserInfo() {
     if (res.code === 200 && res.data) {
       currentUserInfo.value = {
         id: res.data.id,
-        is_superuser: res.data.is_superuser
+        is_superuser: res.data.is_superuser,
+        is_active: res.data.is_active
       }
     }
   } catch (error) {
@@ -399,6 +398,8 @@ async function handleSubmit() {
         const isUpdatingSelf = currentUserInfo.value && currentUserId.value === currentUserInfo.value.id
         
         const updateData: UserUpdateParams = {
+        username: formData.username,
+        email: formData.email,
           nickname: formData.nickname,
           phone: formData.phone,
           is_superuser: formData.is_superuser,
@@ -409,9 +410,17 @@ async function handleSubmit() {
         if (res.code === 200) {
           dialogVisible.value = false
           
-          // 如果更新的是自己的角色或状态，跳转到登录页面重新登录
-          if (isUpdatingSelf) {
-            ElMessage.info('您的账户信息已更新，请重新登录')
+        // 只有当更新的是自己的角色或状态时才要求重新登录
+        const shouldRelogin =
+          isUpdatingSelf &&
+          currentUserInfo.value &&
+          (
+            updateData.is_superuser !== currentUserInfo.value.is_superuser ||
+            updateData.is_active !== currentUserInfo.value.is_active
+          )
+
+        if (shouldRelogin) {
+          ElMessage.info('您的角色或状态已更新，请重新登录')
             authStore.logout()
             router.push('/login')
           } else {
