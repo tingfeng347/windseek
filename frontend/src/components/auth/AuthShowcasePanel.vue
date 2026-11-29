@@ -15,6 +15,7 @@
 
     <!-- 中央内容 -->
     <div class="showcase-center">
+      <img class="showcase-logo" src="/windseek.svg" width="88" height="88" alt="" />
       <h1 class="showcase-title">{{ content.title }}</h1>
       <p class="showcase-desc">{{ content.description }}</p>
       <div class="showcase-tags">
@@ -127,6 +128,11 @@ const content = computed(() => {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   margin-bottom: 28px;
+}
+
+.showcase-logo {
+  display: block;
+  margin: 0 auto 24px;
 }
 
 .showcase-title {

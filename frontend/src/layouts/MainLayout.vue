@@ -2,7 +2,7 @@
   <el-container class="main-layout">
     <el-aside :width="isCollapse ? '64px' : '220px'" class="layout-aside">
       <div class="logo-container">
-        <el-icon :size="25" color="#fff"><Search /></el-icon>
+        <img class="logo-mark" src="/windseek.svg" width="32" height="32" alt="" />
         <span v-show="!isCollapse" class="logo-text">windseek</span>
       </div>
 
@@ -148,7 +148,6 @@ import {
   User,
   Fold,
   Expand,
-  Search,
   FullScreen,
   ArrowDown,
   SwitchButton,
@@ -271,6 +270,7 @@ onMounted(async () => {
     justify-content: center;
     gap: 10px;
     border-bottom: 1px solid var(--aside-border);
+    .logo-mark { flex-shrink: 0; }
     .logo-text { color: #fff; font-size: 20px; font-weight: 600; white-space: nowrap; }
   }
   .el-menu { flex: 1; border-right: none; }
