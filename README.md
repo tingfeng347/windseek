@@ -1,83 +1,96 @@
-# windseek
+<p align="center">
+  <a href="docs/images/windseek-logo.png"><img src="frontend/public/windseek.svg" width="112" alt="windseek 标志"></a>
+</p>
 
-**把知识资料、持续对话与 Agent 工具放在同一个工作区。**
+<h1 align="center">windseek</h1>
 
-windseek 是基于 **FastAPI + Vue 3** 的知识与问答平台，集成多知识库、混合检索 RAG、流式聊天、附件分析和可配置 MCP 服务。可以用于内部资料问答、产品知识助手和个人知识管理；知识内容可按自己的业务替换。
+<p align="center"><strong>知识、对话与工具，一个工作区。</strong><br>
+  集成多会话问答、知识管理、附件分析与 MCP 工具扩展的 AI Agent 工作区。</p>
 
-[功能](#功能一览) · [界面](#界面预览) · [启动](#本地启动) · [使用](#使用指南) · [目录](#项目结构) · [开发检查](#开发检查)
+<p align="center">
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white" alt="Python 3.11"></a>
+  <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white" alt="FastAPI"></a>
+  <a href="https://vuejs.org/"><img src="https://img.shields.io/badge/Vue-3-4FC08D?logo=vuedotjs&logoColor=white" alt="Vue 3"></a>
+  <a href="https://github.com/tingfeng347/windseek/stargazers"><img src="https://img.shields.io/github/stars/tingfeng347/windseek?style=flat&color=173B61" alt="GitHub Stars"></a>
+</p>
 
-![windseek 工作台](docs/images/dashboard.png)
+<p align="center">
+  <a href="#本地启动">本地启动</a> · <a href="#功能概览">功能概览</a> · <a href="#演示">演示</a> · <a href="#使用指南">使用指南</a> · <a href="#开发检查">开发检查</a>
+</p>
 
-## 功能一览
+windseek 基于 FastAPI 与 Vue 3，支持内部资料问答、产品知识助手和个人知识管理。可以维护知识库、持续对话，并按需要接入本地或云端工具。
 
-| 模块 | 当前实现 |
+## 功能概览
+
+| 功能 | 可以做什么 |
 | --- | --- |
-| 智能问答 | SSE 增量输出、Markdown 展示、上下文对话、快捷提问、重复发送消息与会话历史 |
-| 多会话 | 新建、切换、删除和清空对话；回答中的会话显示状态，切换会话时保留各自的流式内容 |
-| 工具面板 | 输入框旁的 `+` 或 `/` 命令面板，可新建对话、上传附件、选择知识库和 MCP 服务 |
-| 多知识库 | 创建、重命名和删除知识库；分别保存文件、向量索引与 MD5 记录，会话绑定所选知识库 |
-| 文档管理 | TXT、Markdown、PDF、CSV、DOCX 解析；多文件上传、文件搜索、向量化状态、文件删除和向量数据库优化 |
-| 混合检索 RAG | Chroma 向量召回与 BM25 并行检索，RRF 融合、异步 Reranker 重排序；BM25 索引缓存与变更失效 |
-| 问题路由 | 混合模式区分知识检索、实时信息、系统内查询和直接回答；本地工具可查询当前知识库文件数量与名称 |
-| 附件分析 | 点选或拖入图片、文档；文档提取正文后交给聊天模型，图片以多模态请求发送，支持预览与移除 |
-| MCP 扩展 | 管理员配置本地 stdio / 云端 Streamable HTTP 服务，启停、编辑、删除、连接检测和工具枚举；聊天中可指定服务 |
-| 过程展示 | 展示工具调用、知识检索与重排序步骤，可展开查看输入、结果和耗时 |
-| 账号与权限 | 用户名 / 邮箱登录、注册、JWT 访问与刷新令牌；个人资料、修改密码、登录日志；管理员用户管理 |
-| 工作台与主题 | 按角色展示统计、快捷入口和最近会话；浅色 / 深色主题切换并保存偏好 |
+| 问答与多会话 | 流式接收回答、查看 Markdown、连续追问和重发消息。支持新建、切换、删除、清空会话，切换时保留各自正在生成的内容。 |
+| 工具与附件 | 通过输入框旁的 `+` 或 `/` 面板选择知识库、MCP 服务和附件。支持点选或拖入图片、文档，发送前可预览与移除；图片分析取决于聊天模型能力。 |
+| 多知识库与文档 | 创建、重命名和删除知识库，上传 TXT、Markdown、PDF、CSV、DOCX，搜索文件、查看向量化状态与存储统计，按库维护索引。 |
+| 混合检索 | Chroma 向量与 BM25 召回，经 RRF 融合和 Reranker 重排序。按问题选择知识检索、实时工具、系统内查询或直接回答。 |
+| MCP 扩展 | 管理员配置本地 stdio 和云端 Streamable HTTP 服务，管理启停、编辑、删除、连接检测与工具枚举；对话中可选择要使用的服务。 |
+| 执行过程 | 查看工具调用、知识检索和重排序步骤，展开检查输入、结果与耗时。本地工具可查询当前知识库文件数量和名称。 |
+| 账号与管理 | 用户名或邮箱登录、注册，维护个人资料、密码和登录记录。管理员可管理用户、角色与账号状态，重置密码。 |
+| 工作台与主题 | 按角色查看统计、快捷入口和最近会话。支持浅色与深色主题，并保存使用偏好。 |
 
 知识库按**知识库 ID**隔离数据，聊天记录按用户归属校验；当前知识库目录是登录用户共享的资料目录，并非按用户划分的私有知识空间。
 
-## 界面预览
+## 演示
 
-### 登录与注册
+<p align="center">
+  <img src="docs/images/dashboard.png" width="800" alt="windseek 工作台">
+  <br><em>工作台：查看统计、快捷入口与最近会话。</em>
+</p>
 
-![windseek 登录页](docs/images/login.png)
+<p align="center">
+  <img src="docs/images/login.png" width="800" alt="windseek 登录页">
+  <br><em>登录：使用用户名或邮箱进入工作区。</em>
+</p>
 
-![windseek 注册页](docs/images/register.png)
+<p align="center">
+  <img src="docs/images/register.png" width="800" alt="windseek 注册页">
+  <br><em>注册：创建账号，开始管理资料与对话。</em>
+</p>
 
-### 个人中心
+<p align="center">
+  <img src="docs/images/profile.png" width="800" alt="个人中心与账号设置">
+  <br><em>个人中心：维护资料、修改密码与查看登录记录。</em>
+</p>
 
-维护个人资料、修改密码和查看登录记录。
+<p align="center">
+  <img src="docs/images/users.png" width="800" alt="管理员用户管理">
+  <br><em>用户管理：搜索账号，管理角色、状态与密码。</em>
+</p>
 
-![个人中心与账号设置](docs/images/profile.png)
+<p align="center">
+  <img src="docs/images/knowledge.png" width="800" alt="多知识库与文件管理">
+  <br><em>知识库：切换资料范围，管理文件、向量化状态与存储空间。</em>
+</p>
 
-### 用户管理
+<p align="center">
+  <img src="docs/images/chat.png" width="800" alt="流式问答与本地工具调用">
+  <br><em>问答助手：持续对话，查看回答与工具执行过程。</em>
+</p>
 
-搜索和维护用户，管理账号角色、启用状态与密码。
+<p align="center">
+  <img src="docs/images/chat-tools.png" width="800" alt="聊天工具与知识库选择面板">
+  <br><em>工具面板：选择知识库、MCP 服务或上传附件。</em>
+</p>
 
-![管理员用户管理](docs/images/users.png)
+<p align="center">
+  <img src="docs/images/mcp-stdio.png" width="800" alt="本地 stdio MCP 服务配置">
+  <br><em>本地 MCP：配置启动命令、参数和环境变量。</em>
+</p>
 
-### 知识库管理
+<p align="center">
+  <img src="docs/images/mcp-http.png" width="800" alt="云端 Streamable HTTP MCP 服务配置">
+  <br><em>云端 MCP：通过服务 URL 与请求头接入工具。</em>
+</p>
 
-切换知识库、管理文件、查看向量化状态及存储统计。
-
-![多知识库与文件管理](docs/images/knowledge.png)
-
-### 问答助手
-
-![windseek 流式问答与本地工具调用](docs/images/chat.png)
-
-### 聊天工具面板
-
-在对话中选择知识库、MCP 服务或上传附件。
-
-![聊天工具与知识库选择入口](docs/images/chat-tools.png)
-
-### 本地 MCP 服务
-
-支持启动命令、逐行参数与环境变量，进程在后端所在机器运行。
-
-![stdio MCP 配置表单](docs/images/mcp-stdio.png)
-
-### 云端 MCP 服务
-
-支持 Streamable HTTP URL 与请求头；密钥字段不在管理接口中明文回显。
-
-![Streamable HTTP MCP 配置表单](docs/images/mcp-http.png)
-
-### 深色主题
-
-![深色模式下的问答助手](docs/images/chat-dark.png)
+<p align="center">
+  <img src="docs/images/chat-dark.png" width="800" alt="深色主题下的问答助手">
+  <br><em>深色主题：按使用习惯切换工作区外观。</em>
+</p>
 
 ## 技术栈
 
